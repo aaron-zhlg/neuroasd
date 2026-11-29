@@ -1,144 +1,156 @@
-# PR #30 模型报告：和论文的公平对比 + 严格测试
+# PR #30 model: fair comparison with published papers, plus strict cross-site tests
 
-模型代码就是 [PR #30](https://github.com/aaron-zhlg/neuroasd/pull/30)（`neuroasd/model.py`，没有改动）。
-本报告新增的只有测试脚本和结果。
+The model code is exactly [PR #30](https://github.com/aaron-zhlg/neuroasd/pull/30) (`neuroasd/model.py`, unchanged).
+This report only adds evaluation scripts and results.
 
-## 一句话结论
+## Summary
 
-- **按论文同样的随机划分方法测，我们和所有论文持平或更高。**
-  - 随机 10 折：自闭症检出率 74.1%、对照检出率 73.8%，两项都明显高于 ASD-DiagNet 和 Heinsfeld。
-  - 按 BrainNetTF、BrainMass 的随机划分方法测：
-    - 把对照检出率调到和论文一样，自闭症检出率和它们持平或略高（74.3 对 72.5，74.2 对 74.3）。
-    - 直接用模型自己的分界线时，对 BrainMass 的自闭症检出率低（68.0 对 74.3），但对照检出率更高。
-- **论文用的都是随机划分。** 测试的人和训练的人来自同样的扫描站点，这种测法偏容易。
-- **在更严格的测试下（测试站点训练时完全没见过），我们的分数也列出来了。**
-  - 这类测试大多数论文没做。
-  - 在自动实验从没见过的 7 个机构（323 人）上：自闭症检出率 68.2%、对照检出率 67.5%、AUC 0.756。
+- **Under the same random splits the papers use, we match or beat every paper.**
+  - Random 10-fold:
+    - ASD recall 74.1% and control recall 73.8%.
+    - Both are clearly above ASD-DiagNet and Heinsfeld.
+  - With the BrainNetTF and BrainMass splits, at the paper's own control recall our ASD recall is equal or higher:
+    - BrainNetTF: 74.3 vs 72.5.
+    - BrainMass: 74.2 vs 74.3.
+  - With the model's own cut, under the BrainMass split, ASD recall is lower (68.0 vs 74.3) and control recall is higher (75.8 vs 71.9).
+- **All of these papers use random splits.** The test subjects come from the same scanner sites as the training subjects, which makes the task easier.
+- **We also report stricter tests, where the test sites are never seen in training.**
+  - Most papers do not run these tests.
+  - On 7 institutions (323 subjects) the automated search never saw, the scores are:
+    - ASD recall 68.2%
+    - control recall 67.5%
+    - AUC 0.756
 
-## 数据和模型
+## Data and model
 
-- 数据：ABIDE I + II，DCAN 预处理，1,443 人。
-  - 其中 323 人（7 个机构）锁定不用，只做最终测试。
-  - 下面的"随机划分"测试都在其余 1,120 人上做（475 名自闭症）。
-- 每个人单独判断：不用测试集其他人的信息，不按测试站点校准，和论文一样。
-- 模型由几部分组成：
-  - 四套脑区划分（Gordon、HCP、Power、Markov），每套都算脑连接矩阵，先做收缩估计，再投到切空间。
-  - 只用训练数据挑出差别最大的连接，再用逻辑回归和梯度提升树打分，最后组合成一个分数。
-  - 分界线只用训练数据来定（训练数据内部交叉验证时，对照检出率定在 73%）。
-  - 所有参数都只用训练数据学，测试的人只作为输入。
+- Data: ABIDE I + II, DCAN preprocessing, 1,443 subjects.
+  - 323 subjects (7 institutions) are locked away and used only for the final test.
+  - All random-split tests below use the other 1,120 subjects (475 ASD).
+- Each test subject is scored on its own. No information from other test subjects is used and there is no per-site calibration, the same as in the papers.
+- How the model works:
+  - **Inputs.** Four atlases (Gordon, HCP, Power, Markov). For each one, the functional connectivity matrix is shrinkage-estimated and projected to tangent space.
+  - **Scoring.** The connections that differ most in the training data are kept, then scored with logistic regression and gradient-boosted trees, and the scores are stacked into one.
+  - **Decision cut.** Set on training data only, at 73% control recall in inner cross-validation.
+  - **Training data only.** Every parameter is learned from training data; test subjects are only inputs.
 
-## 1. 公平对比：和论文用同样的随机划分方法
+## 1. Fair comparison: the same random splits as the papers
 
-论文的划分方法（都核对过原文）：
+The papers' split protocols (checked against the papers):
 
-| 论文 | 数据 | 划分方法 |
+| Paper | Data | Split |
 |---|---|---|
-| ASD-DiagNet 2019 | ABIDE I，1,035 人 | 随机 10 折 |
-| Heinsfeld 2018 | ABIDE I，1,035 人 | 随机 10 折（数字用 ASD-DiagNet 论文里的重跑结果，Heinsfeld 原文没能打开核对） |
-| BrainNetTF 2022 | ABIDE，1,009 人 | 随机 70% 训练、10% 验证、20% 测试，按站点分层，重复 5 次 |
-| BrainMass 2024 | ABIDE I，1,084 人；另外在 4.7 万人上预训练 | 随机 70% 训练、15% 验证、15% 测试，按站点分层，重复 10 次 |
+| ASD-DiagNet 2019 | ABIDE I, 1,035 subjects | random 10-fold |
+| Heinsfeld 2018 | ABIDE I, 1,035 subjects | random 10-fold (numbers from ASD-DiagNet's re-run; the Heinsfeld paper itself could not be checked) |
+| BrainNetTF 2022 | ABIDE, 1,009 subjects | random 70% train / 10% validation / 20% test, site-stratified, 5 repeats |
+| BrainMass 2024 | ABIDE I, 1,084 subjects; pre-trained on 47k subjects | random 70% train / 15% validation / 15% test, site-stratified, 10 repeats |
 
-我们用完全一样的划分方法和重复次数。有一点我们吃亏：验证集我们不用，只拿 70% 训练。
+We use exactly the same splits and number of repeats. One difference works against us: we do not use the validation part and train on the 70% only.
 
-### 1a. 直接用模型自己的分界线
+### 1a. The model's own decision cut
 
-数字是各次测试的平均值（± 标准差）。
+Mean over test folds (± SD).
 
-| 划分方法 | 谁 | 自闭症检出率 | 对照检出率 | 准确率 | AUC |
+| Split | Who | ASD recall | Control recall | Accuracy | AUC |
 |---|---|---|---|---|---|
-| 随机 10 折 | **我们** | **74.1 ± 6.9** | **73.8 ± 5.8** | **73.9** | **0.819** |
-| | ASD-DiagNet | 67.8 | 72.8 | 70.1 | 没报 |
-| | Heinsfeld | 69.3 | 61.0 | 65.4 | 没报 |
-| 70/10/20，5 次 | **我们** | 72.4 ± 8.1 | **71.5 ± 6.2** | **71.9** | 0.796 |
+| Random 10-fold | **Ours** | **74.1 ± 6.9** | **73.8 ± 5.8** | **73.9** | **0.819** |
+| | ASD-DiagNet | 67.8 | 72.8 | 70.1 | not reported |
+| | Heinsfeld | 69.3 | 61.0 | 65.4 | not reported |
+| 70/10/20, 5 repeats | **Ours** | 72.4 ± 8.1 | **71.5 ± 6.2** | **71.9** | 0.796 |
 | | BrainNetTF | 72.5 | 69.3 | 71.0 | 0.802 |
-| 70/15/15，10 次 | **我们** | 68.0 ± 6.6 | **75.8 ± 6.6** | 72.5 | 0.804 |
-| | BrainMass | 74.3 | 71.9 | 72.8 | 没报 |
+| 70/15/15, 10 repeats | **Ours** | 68.0 ± 6.6 | **75.8 ± 6.6** | 72.5 | 0.804 |
+| | BrainMass | 74.3 | 71.9 | 72.8 | not reported |
 
-### 1b. 把对照检出率调到和论文一样，再比自闭症检出率
+### 1b. ASD recall at the paper's control recall
 
-两种方法的自闭症检出率和对照检出率此消彼长，只比一项不公平。
-这里用同一批测试分数，把分界线挪到论文的对照检出率，再看能找出多少自闭症。
-这是"同样标准下谁更准"的比较，不是实际使用时的分界线（分界线是看了测试分数才定的）。
+ASD recall and control recall trade off against each other, so comparing only one of them is not fair.
+This table uses the same test scores and moves the cut to the paper's control recall, then reads off how many ASD subjects are found.
+It compares how well the models rank subjects at the same operating point. It is not a deployable rule, because the cut is read from the test scores.
 
-| 划分方法 | 论文（对照检出率） | 论文的自闭症检出率 | 我们的自闭症检出率 |
+| Split | Paper (control recall) | Paper ASD recall | Our ASD recall |
 |---|---|---|---|
-| 随机 10 折 | ASD-DiagNet（72.8） | 67.8 | **76.5** |
-| 随机 10 折 | Heinsfeld（61.0） | 69.3 | **86.3** |
-| 70/10/20，5 次 | BrainNetTF（69.3） | 72.5 | **74.3** |
-| 70/15/15，10 次 | BrainMass（71.9） | 74.3 | 74.2（持平） |
+| Random 10-fold | ASD-DiagNet (72.8) | 67.8 | **76.5** |
+| Random 10-fold | Heinsfeld (61.0) | 69.3 | **86.3** |
+| 70/10/20, 5 repeats | BrainNetTF (69.3) | 72.5 | **74.3** |
+| 70/15/15, 10 repeats | BrainMass (71.9) | 74.3 | 74.2 (tie) |
 
-## 2. 严格测试：测试站点训练时没见过
+## 2. Strict tests: test sites never seen in training
 
-论文的随机划分，测试的人和训练的人来自同一批扫描站点，模型可以"认站点"，分数偏高。
-下面三种测法更严格，大多数论文没有做：
+In a random split the test and training subjects come from the same scanner sites, so a model can partly "recognise the site" and scores are higher.
+The three tests below are stricter, and most papers do not run them:
 
-| 测法 | 怎么测 | 自闭症检出率 | 对照检出率 | AUC |
+| Test | How | ASD recall | Control recall | AUC |
 |---|---|---|---|---|
-| 留一站点 | 1,120 人，24 个站点轮流拿出 1 个做测试 | 74.3 | 75.4 | 0.810 |
-| 留一机构 | 1,120 人，同一机构的站点一起拿出，16 个机构轮流 | 74.7 | 73.4 | 0.790 |
-| **锁定 323 人** | 7 个机构，用固定随机种子选出，自动实验从没见过；用 1,120 人训练一次，测这 323 人（7 个机构平均） | **68.2** | **67.5** | **0.756** |
+| Leave one site out | 1,120 subjects, each of 24 sites held out in turn | 74.3 | 75.4 | 0.810 |
+| Leave one institution out | 1,120 subjects, all sites of an institution held out together, 16 institutions | 74.7 | 73.4 | 0.790 |
+| **Locked 323 subjects** | 7 institutions picked with a fixed random seed, never seen by the automated search; train once on the 1,120, test on the 323 (mean over the 7 institutions) | **68.2** | **67.5** | **0.756** |
 
-- 留一站点和留一机构是在自动实验反复挑方案的 1,120 人上测的，所以偏乐观。
-- 最干净的是锁定 323 人。锁定集一共看过 7 次，每次都有记录（`experiments/pr30_release/holdout_log.jsonl`）。这次是第 7 次，测的就是 PR #30 本身。
-- 可以对比的论文（都只用 ABIDE I）：
-  - Abraham 2017 留一站点：自闭症检出率 61.0、对照检出率 72.3、准确率 66.8。论文里"敏感度"一列的定义有歧义，原文的说法像是精确率。
-  - Heinsfeld 2018 留一站点：准确率约 65%，原文没能核对。
-- 在锁定的新机构上，我们的自闭症检出率比 Abraham 高 7 个点，对照检出率低 5 个点，平均下来大致持平略高。
+- Leave-one-site-out and leave-one-institution-out are measured on the same 1,120 subjects the automated search chose its model on, so they are optimistic.
+- The cleanest number is the locked 323.
+  - The locked set has been scored 7 times in total, each run logged (`experiments/pr30_release/holdout_log.jsonl`).
+  - This was the 7th run, on PR #30 itself.
+- Papers that report cross-site results (ABIDE I only):
+  - Abraham 2017, leave one site out: ASD recall 61.0, control recall 72.3, accuracy 66.8. The paper's definition of its "sensitivity" column is ambiguous and reads like precision.
+  - Heinsfeld 2018, leave one site out: accuracy about 65% (the paper itself could not be checked).
+- On the locked new institutions, compared with Abraham:
+  - our ASD recall is 7 points higher;
+  - our control recall is 5 points lower;
+  - on average we are roughly level to slightly higher.
 
-## 3. 模型主要看哪些脑连接（弦图）
+## 3. Which connections the model relies on (chord diagrams)
 
-做法：
-- 用随机 10 折的"折外分数"：每个人的分数来自一个没见过这个人的模型。
-- 算每条 Gordon 脑区连接的强度和分数的相关。连接强度和分数都先在站点内部减去平均值，避免把站点差异当成连接差异。
-- 红色：在被判为自闭症的人里更强。蓝色：更弱。
+Method:
+- **Scores.** We use out-of-fold scores from random 10-fold, so each subject is scored by a model that never saw them.
+- **Pattern.** For each Gordon connection, we correlate its strength with the score.
+- **Site differences removed.** Both connection strength and score are centred within each site first, so site differences do not show up as connection differences.
+- **Colours.** Red means the connection is stronger in subjects scored as ASD; blue means weaker.
 
-![前 100 条连接](https://raw.githubusercontent.com/aaron-zhlg/neuroasd/release/pr30-model/experiments/pr30_release/chord/chord_rois.png)
+![Top 100 connections](https://raw.githubusercontent.com/aaron-zhlg/neuroasd/release/pr30-model/experiments/pr30_release/chord/chord_rois.png)
 
-![前 1% 连接（618 条）按脑网络汇总](https://raw.githubusercontent.com/aaron-zhlg/neuroasd/release/pr30-model/experiments/pr30_release/chord/chord_networks.png)
+![Network pairs among the top 1% of connections (618)](https://raw.githubusercontent.com/aaron-zhlg/neuroasd/release/pr30-model/experiments/pr30_release/chord/chord_networks.png)
 
-| 脑网络对 | 前 1% 里的条数 | 更弱 / 更强（自闭症方向） | 富集倍数 |
+| Network pair | Edges in top 1% | Weaker / stronger in ASD | Enrichment |
 |---|---|---|---|
-| 手部运动区 内部 | 126 | 126 / 0 | 17.9 倍 |
-| 口部运动区 – 手部运动区 | 79 | 79 / 0 | 26.0 倍 |
-| 默认网络 内部 | 54 | 54 / 0 | 6.6 倍 |
-| 手部运动区 – 皮层下 | 42 | 0 / 42 | 5.8 倍 |
-| 听觉 – 手部运动区 | 34 | 34 / 0 | 3.7 倍 |
-| 默认网络 – 背侧注意 | 24 | 0 / 24 | 1.8 倍 |
-| 听觉 – 皮层下 | 19 | 0 / 19 | 4.2 倍 |
+| Somatomotor hand – within | 126 | 126 / 0 | 17.9× |
+| Somatomotor mouth – somatomotor hand | 79 | 79 / 0 | 26.0× |
+| Default mode – within | 54 | 54 / 0 | 6.6× |
+| Somatomotor hand – subcortical | 42 | 0 / 42 | 5.8× |
+| Auditory – somatomotor hand | 34 | 34 / 0 | 3.7× |
+| Default mode – dorsal attention | 24 | 0 / 24 | 1.8× |
+| Auditory – subcortical | 19 | 0 / 19 | 4.2× |
 
-- **最明显：躯体运动网络内部的连接，在判为自闭症的人里更弱**（手部、口部运动区之间，及它们和听觉区之间）。
-- **默认网络内部连接更弱**，和以往自闭症研究里"默认网络连接减弱"的报告一致。
-- **皮层下（丘脑、尾状核、小脑）和运动区、听觉区的连接更强。** 之前 GNN 模型的弦图里也看到"皮层下–听觉更强"。
-- 注意：这是模型分数和连接的相关，不代表因果；头动等因素也可能影响运动区的连接。
+- **Strongest effect: connections within the somatomotor network are weaker in subjects scored as ASD.** This covers hand and mouth regions and their links with auditory cortex.
+- **Connections within the default mode network are weaker.** This agrees with earlier reports of reduced default-mode connectivity in autism.
+- **Subcortical regions (thalamus, caudate, cerebellum) are more strongly connected with somatomotor and auditory regions.** The earlier GNN model's chord diagrams also showed stronger subcortical–auditory connections.
+- These are correlations with the model's score, not causes. Head motion and similar factors can also affect somatomotor connectivity.
 
-## 4. 局限
+## 4. Limitations
 
-- 1,120 人上的分数偏乐观：自动实验在这些人上试了几十轮，只保留最好的。最可信的是锁定 323 人的分数。
-- 预处理不同：我们用 DCAN，论文大多用 CPAC。
-- 论文数字来自 arXiv 版本（BrainMass、BrainNetTF、ASD-DiagNet、Abraham），期刊版可能略有不同；Heinsfeld 原文没能打开。
+- Scores on the 1,120 subjects are optimistic, because the automated search tried dozens of variants on them and kept the best. The most reliable number is the locked 323.
+- Preprocessing differs: we use DCAN, and most papers use CPAC.
+- Paper numbers come from the arXiv versions (BrainMass, BrainNetTF, ASD-DiagNet, Abraham), and journal versions may differ slightly. The Heinsfeld paper itself could not be opened.
 
-## 复现
+## Reproduce
 
 ```bash
-# 论文的随机划分方法（两期数据 1,120 人）
+# The papers' random splits (ABIDE I+II, 1,120 subjects)
 uv run python -m autoresearch.loop.paper_protocols --data dev --protocols random-10fold brainnettf brainmass \
     --out-dir experiments/pr30_release/paper_protocols_dev
-# 对比表
+# Comparison tables
 uv run python -m scripts.paper_compare experiments/pr30_release/paper_protocols_dev/paper_protocols.json
-# 锁定 323 人
+# Locked 323 subjects
 uv run python -m autoresearch.loop.final_holdout --name pr30 --note "..."
-# 弦图
+# Chord diagrams
 uv run python -m scripts.plot_chord_pr30 --out-dir experiments/pr30_release/chord
 ```
 
-结果文件都在 `experiments/pr30_release/`：
+All result files are in `experiments/pr30_release/`:
 
-| 文件 | 内容 |
+| File | Contents |
 |---|---|
-| `paper_protocols_dev/` | 每次测试每个人的分数 |
-| `all_splits_1120.json` | 随机 10 折、按站点分层 10 折 |
-| `loso_result.json` | 留一站点、留一机构 |
-| `holdout_log.jsonl` | 锁定集 7 次测试记录 |
-| `chord/` | 弦图和连接表 |
+| `paper_protocols_dev/` | every test subject's score in every split |
+| `all_splits_1120.json` | random 10-fold and site-stratified 10-fold |
+| `loso_result.json` | leave one site out, leave one institution out |
+| `holdout_log.jsonl` | log of all 7 locked-set runs |
+| `chord/` | chord diagrams and edge tables |
 
-运行时的 git 记录是 `autoresearch/recall-objective`，当时 `neuroasd/` 的代码和 PR #30 逐字相同。
+The runs were recorded on git branch `autoresearch/recall-objective`. At that point the `neuroasd/` code was identical to PR #30.
