@@ -5,18 +5,26 @@ This report only adds evaluation scripts and results.
 
 ## Summary
 
-- **Under the same random splits the papers use, we match or beat every paper.**
-  - Random 10-fold:
-    - ASD recall 74.1% and control recall 73.8%.
-    - Both are clearly above ASD-DiagNet and Heinsfeld.
-  - With the BrainNetTF and BrainMass splits, at the paper's own control recall our ASD recall is equal or higher:
-    - BrainNetTF: 74.3 vs 72.5.
-    - BrainMass: 74.2 vs 74.3.
-  - With the model's own cut, under the BrainMass split, ASD recall is lower (68.0 vs 74.3) and control recall is higher (75.8 vs 71.9).
+Scores below use the same random splits as each paper, and each subject is scored with the model's own decision cut
+(set on training data only). Values are ASD recall / control recall.
+
+| Split | PR #30 model | Paper |
+|---|---|---|
+| Random 10-fold | **74.1 / 73.8** (AUC 0.819) | ASD-DiagNet 67.8 / 72.8; Heinsfeld 69.3 / 61.0 |
+| 70/10/20, 5 repeats | 72.4 / **71.5** (AUC 0.796) | BrainNetTF **72.5** / 69.3 (AUC **0.802**) |
+| 70/15/15, 10 repeats | 68.0 / **75.8** (AUC 0.804) | BrainMass **74.3** / 71.9 |
+
+- **Random 10-fold:** both recalls are above ASD-DiagNet and Heinsfeld.
+- **BrainNetTF split:**
+  - control recall and accuracy are higher;
+  - ASD recall (by 0.1) and AUC (by 0.006) are lower.
+- **BrainMass split:**
+  - control recall is higher;
+  - ASD recall (by 6.3) and accuracy (by 0.3) are lower.
 - **All of these papers use random splits.** The test subjects come from the same scanner sites as the training subjects, which makes the task easier.
 - **We also report stricter tests, where the test sites are never seen in training.**
   - Most papers do not run these tests.
-  - On 7 institutions (323 subjects) the automated search never saw, the scores are:
+  - On 7 institutions (323 subjects) the automated search never saw:
     - ASD recall 68.2%
     - control recall 67.5%
     - AUC 0.756
@@ -45,33 +53,18 @@ The papers' split protocols (checked against the papers):
 | BrainMass 2024 | ABIDE I, 1,084 subjects; pre-trained on 47k subjects | random 70% train / 15% validation / 15% test, site-stratified, 10 repeats |
 
 We use exactly the same splits and number of repeats. One difference works against us: we do not use the validation part and train on the 70% only.
-
-### 1a. The model's own decision cut
-
-Mean over test folds (± SD).
+Each subject is scored with the model's own cut, set on training data only, as the papers do.
+Mean ± SD over test folds; bold marks the higher of ours and the paper's.
 
 | Split | Who | ASD recall | Control recall | Accuracy | AUC |
 |---|---|---|---|---|---|
-| Random 10-fold | **Ours** | **74.1 ± 6.9** | **73.8 ± 5.8** | **73.9** | **0.819** |
+| Random 10-fold | Ours | **74.1 ± 6.9** | **73.8 ± 5.8** | **73.9** | 0.819 |
 | | ASD-DiagNet | 67.8 | 72.8 | 70.1 | not reported |
 | | Heinsfeld | 69.3 | 61.0 | 65.4 | not reported |
-| 70/10/20, 5 repeats | **Ours** | 72.4 ± 8.1 | **71.5 ± 6.2** | **71.9** | 0.796 |
-| | BrainNetTF | 72.5 | 69.3 | 71.0 | 0.802 |
-| 70/15/15, 10 repeats | **Ours** | 68.0 ± 6.6 | **75.8 ± 6.6** | 72.5 | 0.804 |
-| | BrainMass | 74.3 | 71.9 | 72.8 | not reported |
-
-### 1b. ASD recall at the paper's control recall
-
-ASD recall and control recall trade off against each other, so comparing only one of them is not fair.
-This table uses the same test scores and moves our cut so that our control recall equals the paper's, then reads off how many ASD subjects are found.
-It compares how well the models rank subjects at the same operating point. It is not a deployable rule, because the cut is read from the test scores.
-
-| Split | Paper | Control recall (paper = ours) | Paper ASD recall | Our ASD recall |
-|---|---|---|---|---|
-| Random 10-fold | ASD-DiagNet | 72.8 | 67.8 | **76.5** |
-| Random 10-fold | Heinsfeld | 61.0 | 69.3 | **86.3** |
-| 70/10/20, 5 repeats | BrainNetTF | 69.3 | 72.5 | **74.3** |
-| 70/15/15, 10 repeats | BrainMass | 71.9 | 74.3 | 74.2 (tie) |
+| 70/10/20, 5 repeats | Ours | 72.4 ± 8.1 | **71.5 ± 6.2** | **71.9** | 0.796 |
+| | BrainNetTF | **72.5** | 69.3 | 71.0 | **0.802** |
+| 70/15/15, 10 repeats | Ours | 68.0 ± 6.6 | **75.8 ± 6.6** | 72.5 | 0.804 |
+| | BrainMass | **74.3** | 71.9 | **72.8** | not reported |
 
 ## 2. Strict tests: test sites never seen in training
 
