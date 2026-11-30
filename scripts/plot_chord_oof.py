@@ -1,6 +1,6 @@
-"""Chord diagrams of the connections the PR #30 model relies on.
+"""Chord diagrams of the connections a model relies on (from out-of-fold scores).
 
-PR #30 is a stack of several models (Gordon+HCP, Power, Markov, a tree model),
+The model may be any classifier (here a stack or ensemble of networks),
 so there is no single weight per connection. Each Gordon connection is scored by
 its activation pattern (Haufe et al. 2014): the correlation, across subjects,
 between the connection's Fisher-z FC and the model's score. The score is the
@@ -11,7 +11,7 @@ within each site first, so site differences do not show up as connections.
 Sign: the score is high for controls, so the pattern is flipped: red = the
 connection is stronger in subjects the model scores as ASD, blue = weaker.
 
-    uv run python -m scripts.plot_chord_pr30 --out-dir experiments/pr30_release/chord
+    uv run python -m scripts.plot_chord_oof --out-dir experiments/pr30_release/chord
 """
 
 from __future__ import annotations
@@ -64,7 +64,7 @@ def main() -> None:
     parser.add_argument("--top-edges", type=int, default=100)
     parser.add_argument("--top-percent", type=float, default=1.0)
     parser.add_argument("--workers", type=int, default=3)
-    parser.add_argument("--name", default="PR #30")
+    parser.add_argument("--name", default="model")
     args = parser.parse_args()
     cc.MODEL_NAME = args.name
 

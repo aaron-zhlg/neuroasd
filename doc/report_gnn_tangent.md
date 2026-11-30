@@ -1,9 +1,7 @@
 # Pure GNN on tangent-space connectivity: comparison with published papers and strict tests
 
 Branch `experiment/gnn-tangent`. The classifier is a **pure graph neural network**: no linear or tree
-members. The inputs are prepared the same way as for the best linear/tree model
-([PR #30](https://github.com/aaron-zhlg/neuroasd/pull/30), release
-[`pr30-model-v1`](https://github.com/aaron-zhlg/neuroasd/releases/tag/pr30-model-v1)).
+members. Each subject's connectivity is shrunk and mapped to tangent space before it enters the network.
 
 ## Summary
 
@@ -19,15 +17,7 @@ members. The inputs are prepared the same way as for the best linear/tree model
     - 75.2 vs 72.5 (BrainNetTF)
     - 73.8 vs 74.3 (BrainMass)
 - **All of these papers use random splits.** Test subjects come from scanner sites seen in training.
-- **The previous pure GNN was much weaker:**
-  - old pure GNN (iter42): AUC about 0.69 leave-one-site-out;
-  - this GNN, same test: AUC 0.794;
-  - this GNN, random 10-fold: AUC 0.811.
-- **Against the linear/tree stack (PR #30):**
-  - Under random splits the two are level, with the GNN's AUC about 0.005–0.008 lower.
-  - On unseen sites the stack is better:
-    - leave-one-site-out ASD recall: 70.5 (GNN) vs 74.3 (stack);
-    - AUC: 0.794 vs 0.810.
+- **On sites never seen in training (leave one site out): ASD recall 70.5%, control recall 71.7%, AUC 0.794.**
 - **Leave-one-institution-out and the locked 323 subjects: still running; this report will be updated.**
 
 ## Data
@@ -70,7 +60,7 @@ What made the difference (all screened on random 10-fold of the 1,120 subjects; 
 
 ## 1. Fair comparison: the same random splits as the papers
 
-Same protocols as in `pr30-model-v1` (checked against the papers):
+The papers' split protocols (checked against the papers):
 
 | Paper | Data | Split |
 |---|---|---|
@@ -107,23 +97,24 @@ operating point. It is not a deployable rule, because the cut is read from the t
 
 ## 2. Strict tests: test sites never seen in training
 
-| Test | Pure GNN: ASD / control / AUC | PR #30 stack: ASD / control / AUC |
-|---|---|---|
-| Random 10-fold (sites seen in training) | 73.9 / 73.5 / 0.811 | 74.1 / 73.8 / 0.819 |
-| Leave one site out (24 sites) | 70.5 / 71.7 / 0.794 | 74.3 / 75.4 / 0.810 |
-| Leave one institution out (16 institutions) | pending (running; will be filled in) | 74.7 / 73.4 / 0.790 |
-| **Locked 323 subjects** (7 institutions, train once on the 1,120) | **pending (running; will be filled in)** | 68.2 / 67.5 / 0.756 |
+| Test | ASD recall | Control recall | AUC |
+|---|---|---|---|
+| Random 10-fold (sites seen in training, for reference) | 73.9 | 73.5 | 0.811 |
+| Leave one site out (24 sites) | 70.5 | 71.7 | 0.794 |
+| Leave one institution out (16 institutions) | pending | pending | pending |
+| **Locked 323 subjects** (7 institutions, train once on the 1,120) | **pending** | **pending** | **pending** |
 
-- On unseen sites the GNN loses more than the stack does. For leave-one-site-out:
-  - ASD recall drops 3.4 points below random 10-fold;
+- On unseen sites, compared with random 10-fold:
+  - ASD recall drops 3.4 points;
   - AUC drops 0.017.
+- The last two rows are still running and will be filled in.
 - The locked set has now been scored 8 times in total, each run logged (`experiments/gnn_tangent/holdout_log.jsonl`).
   - This GNN is the 8th run.
   - No setting was chosen after it.
 
 ## 3. Which connections the model relies on (chord diagrams)
 
-Same method as `pr30-model-v1`:
+Method:
 - **Scores.** Out-of-fold scores from random 10-fold, so each subject is scored by networks that never saw them.
 - **Pattern.** Each Gordon connection's strength is correlated with the score.
 - **Site differences removed.** Both are centred within each site first.
@@ -143,10 +134,9 @@ Same method as `pr30-model-v1`:
 | Auditory – somatomotor hand | 27 | 27 / 0 | 3.0× |
 | Default mode – dorsal attention | 18 | 0 / 18 | 1.4× |
 
-- The GNN uses the same pattern as the linear/tree stack:
-  - weaker connections within the somatomotor and default mode networks;
-  - stronger subcortical–somatomotor connections in subjects scored as ASD.
-- The GNN's and the stack's out-of-fold scores correlate at r = 0.92.
+- **Strongest effect: connections within the somatomotor network (hand and mouth regions) are weaker in subjects scored as ASD.**
+- **Connections within the default mode network are weaker.**
+- **Subcortical regions are more strongly connected with somatomotor regions.**
 - These are correlations with the model's score, not causes. Head motion can also affect somatomotor connectivity.
 
 ## 4. Limitations
@@ -175,7 +165,7 @@ uv run python -m autoresearch.loop.all_splits --name gnn-tangent --out-dir exper
 # Locked 323 subjects
 uv run python -m autoresearch.loop.final_holdout --name gnn-tangent --note "..."
 # Chord diagrams (reuse the random 10-fold scores in experiments/gnn_tangent/chord/oof_scores.json)
-uv run python -m scripts.plot_chord_pr30 --out-dir experiments/gnn_tangent/chord --name "Pure GNN"
+uv run python -m scripts.plot_chord_oof --out-dir experiments/gnn_tangent/chord --name "Pure GNN"
 ```
 
 The configuration is `DEFAULT_CONFIG` in `neuroasd/gnn_model.py`. On this branch `neuroasd/model.py` routes `fit_predict` to it.
