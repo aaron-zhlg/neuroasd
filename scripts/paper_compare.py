@@ -1,14 +1,9 @@
 """Compare the PR #30 paper-protocol run with the papers' own numbers.
 
 Reads `paper_protocols.json` (written by `autoresearch.loop.paper_protocols`) and
-prints two tables:
+prints one table:
 
 1. The model as it is: its own cut (set on training data only), fold means.
-2. ROC read-out: on the same test scores, the ASD recall at the control recall
-   the paper reports (per fold, then averaged). This is not a deployable rule
-   (the cut is read off the test ROC); it only answers "with the same control
-   recall as the paper, how many ASD would we catch?", which is fair to compare
-   because AUC does not depend on any cut.
 
     uv run python -m scripts.paper_compare experiments/pr30_release/paper_protocols/paper_protocols.json
 """
@@ -53,14 +48,6 @@ def main() -> None:
               f"{m['auc']:.3f} ± {s['auc']:.3f} |")
         for name, sen, spe, acc, auc in PAPERS[r["protocol"]]:
             print(f"| | {name} | {sen} | {spe} | {acc} | {'' if auc is None else f'{auc / 100:.3f}'} |")
-    print(f"\nROC read-out: {model} ASD recall at the paper's control recall (fold mean)\n")
-    print(f"| Protocol | Paper | Paper ASD recall | {model} ASD recall at the same control recall |")
-    print("|---|---|---|---|")
-    for r in data["results"]:
-        for name, sen, spe, _, _ in PAPERS[r["protocol"]]:
-            vals = [asd_recall_at(np.array(f["y"]), np.array(f["score"]), spe / 100) for f in r["per_fold"]
-                    if len(set(f["y"])) == 2]
-            print(f"| {NAMES[r['protocol']]} | {name} (control {spe}) | {sen} | {100 * np.mean(vals):.1f} |")
 
 
 if __name__ == "__main__":
