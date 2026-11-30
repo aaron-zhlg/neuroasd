@@ -42,18 +42,19 @@ def asd_recall_at(y: np.ndarray, score: np.ndarray, control_recall: float) -> fl
 
 def main() -> None:
     data = json.loads(open(sys.argv[1], encoding="utf-8").read())
+    model = sys.argv[2] if len(sys.argv) > 2 else "PR #30"
     print(f"{data['subjects']} subjects ({data['asd']} ASD), git {data['git']}\n")
     print("| Protocol | Who | ASD recall | Control recall | Accuracy | AUC |")
     print("|---|---|---|---|---|---|")
     for r in data["results"]:
         m, s = r["mean"], r["std"]
-        print(f"| {NAMES[r['protocol']]} | **PR #30** | {100 * m['sensitivity']:.1f} ± {100 * s['sensitivity']:.1f} | "
+        print(f"| {NAMES[r['protocol']]} | **{model}** | {100 * m['sensitivity']:.1f} ± {100 * s['sensitivity']:.1f} | "
               f"{100 * m['specificity']:.1f} ± {100 * s['specificity']:.1f} | {100 * m['accuracy']:.1f} | "
               f"{m['auc']:.3f} ± {s['auc']:.3f} |")
         for name, sen, spe, acc, auc in PAPERS[r["protocol"]]:
             print(f"| | {name} | {sen} | {spe} | {acc} | {'' if auc is None else f'{auc / 100:.3f}'} |")
-    print("\nROC read-out: PR #30 ASD recall at the paper's control recall (fold mean)\n")
-    print("| Protocol | Paper | Paper ASD recall | PR #30 ASD recall at the same control recall |")
+    print(f"\nROC read-out: {model} ASD recall at the paper's control recall (fold mean)\n")
+    print(f"| Protocol | Paper | Paper ASD recall | {model} ASD recall at the same control recall |")
     print("|---|---|---|---|")
     for r in data["results"]:
         for name, sen, spe, _, _ in PAPERS[r["protocol"]]:

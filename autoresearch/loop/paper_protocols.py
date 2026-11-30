@@ -102,7 +102,7 @@ def run_protocol(protocol: str, source, workers: int) -> dict:
         score, pred = check_prediction(score, pred, len(test_idx))
         return {"fold": name, "n_train": int(len(train_idx)), "n_test": int(len(test_idx)),
                 **fold_metrics(source.y[test_idx], score, pred),
-                "y": source.y[test_idx].tolist(), "score": np.asarray(score, dtype=float).round(6).tolist()}
+                "idx": test_idx.tolist(), "y": source.y[test_idx].tolist(), "score": np.asarray(score, dtype=float).round(6).tolist()}
 
     started = time.time()
     with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:

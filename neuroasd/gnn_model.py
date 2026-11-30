@@ -36,28 +36,29 @@ import numpy as np
 from neuroasd.linear_baseline import _apply_eig, ledoit_wolf_correlation
 
 DEFAULT_CONFIG = {
-    "atlases": ["power"],      # one network per atlas, probabilities averaged
-    "arch": "gcn",              # "gcn", "sage" (own + neighbour-mean transforms) or "transformer"
-    "hidden": 64,
-    "layers": 2,
+    # Chosen on random 10-fold of the 1,120 development subjects (experiments/gnn_tangent/sweep.jsonl).
+    "atlases": ["power", "markov", "gordon", "hcp"],  # one network per atlas and seed, probabilities averaged
+    "arch": "sage",             # "gcn", "sage" (own + neighbour-mean transforms) or "transformer"
+    "hidden": 8,
+    "layers": 1,
     "heads": 4,
-    "knn": 10,
-    "dropout": 0.3,
-    "epochs": 60,
+    "knn": 10,                  # graph edges: each subject's own top-10 |correlation| per region
+    "dropout": 0.5,
+    "epochs": 40,
     "batch": 32,
     "lr": 1e-3,
-    "weight_decay": 1e-2,
+    "weight_decay": 0.0,
     "seeds": 5,
     "covariates": True,
     "input": "tangent",         # "tangent" or "pearson" (Fisher z of the raw FC)
-    "input_dropout": 0.0,       # dropout on the input connections
-    "l2": 0.0,                  # explicit L2 penalty on all weights (added to the loss)
-    "val_share": 0.0,           # >0: hold out this share of TRAINING rows to pick the epoch
-    "cut": "half",              # "half": ASD if P(ASD) > 0.5; "val": cut from the training-held-out rows
-    "control_floor": 0.73,
-    "norm": True,               # LayerNorm after each graph layer
+    "input_dropout": 0.3,       # dropout on the input connections
+    "l2": 1e-2,                 # explicit L2 penalty on all weight matrices (added to the loss)
+    "val_share": 0.15,          # share of TRAINING rows held out to pick the epoch and the cut
+    "cut": "val",               # "half": ASD if P(ASD) > 0.5; "val": cut from the held-out training rows
+    "control_floor": 0.70,      # with cut="val": control recall kept on the held-out training rows
+    "norm": False,              # LayerNorm after each graph layer
     "act": "relu",              # "relu" or "none"
-    "readout": "pool",          # "pool": mean+max over regions; "flatten": keep every region (BrainNetTF-style)      # with cut="val": lowest cut-side control recall on held-out training rows
+    "readout": "flatten",       # "pool": mean+max over regions; "flatten": keep every region
 }
 LAST_CONFIG: dict = {}
 
