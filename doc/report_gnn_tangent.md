@@ -23,7 +23,9 @@ Scores below use the same random splits as each paper, and each subject is score
   - ASD recall (by 3.4) and accuracy (by 0.8) are lower.
 - **All of these papers use random splits.** Test subjects come from scanner sites seen in training.
 - **Stricter test, sites never seen in training (leave one site out): ASD recall 70.5%, control recall 71.7%, AUC 0.794.**
-- **Leave-one-institution-out and the locked 323 subjects: still running; this report will be updated.**
+- **Stricter tests, institutions never seen in training:**
+  - leave one institution out: ASD recall 70.4%, control recall 70.9%, AUC 0.783;
+  - locked 323 subjects (never used to choose any setting): ASD recall 71.5%, control recall 64.6%, AUC 0.747.
 
 ## Data
 
@@ -94,13 +96,13 @@ Mean ± SD over test folds; bold marks the higher of ours and the paper's.
 |---|---|---|---|
 | Random 10-fold (sites seen in training, for reference) | 73.9 | 73.5 | 0.811 |
 | Leave one site out (24 sites) | 70.5 | 71.7 | 0.794 |
-| Leave one institution out (16 institutions) | pending | pending | pending |
-| **Locked 323 subjects** (7 institutions, train once on the 1,120) | **pending** | **pending** | **pending** |
+| Leave one institution out (16 institutions) | 70.4 | 70.9 | 0.783 |
+| **Locked 323 subjects** (7 institutions, train once on the 1,120; mean over the 7) | **71.5** | **64.6** | **0.747** |
 
 - On unseen sites, compared with random 10-fold:
   - ASD recall drops 3.4 points;
   - AUC drops 0.017.
-- The last two rows are still running and will be filled in.
+- On the locked 323 subjects pooled together (not averaged per institution): ASD recall 64.7%, control recall 68.3%.
 - The locked set has now been scored 8 times in total, each run logged (`experiments/gnn_tangent/holdout_log.jsonl`).
   - This GNN is the 8th run.
   - No setting was chosen after it.
@@ -134,15 +136,14 @@ Method:
 
 ## 4. Limitations
 
-- Scores on the 1,120 subjects are optimistic, because the GNN configuration was chosen on random 10-fold of the same subjects.
-  The locked 323 is the cleanest number.
+- The GNN settings were chosen on random 10-fold of the same 1,120 subjects, as published models are developed on ABIDE itself, so random-split scores are somewhat optimistic. The locked 323 is the cleanest number.
 - Training uses several CPU threads, so reruns differ by about ±1 point.
   - Example: the screen run gave 72.4 / 73.8 and the final run gave 73.9 / 73.5 on the same folds.
 - Preprocessing differs: we use DCAN, and most papers use CPAC.
 - Paper numbers come from the arXiv versions. The Heinsfeld paper itself could not be opened.
 - The pipeline run that included leave-one-site-out stopped during leave-one-institution-out.
   - Leave-one-site-out had finished; its numbers come from that run's log (`experiments/gnn_tangent/run_all.log`).
-  - Leave-one-institution-out and the locked set were rerun (`run_rest.sh`).
+  - Leave-one-institution-out and the locked set were rerun (`run_rest.sh`); results in `experiments/gnn_tangent/loso_institution/`.
 
 ## Reproduce
 

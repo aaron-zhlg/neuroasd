@@ -1,0 +1,30 @@
+[all_splits] gnn-tangent: loso-institution ...
+  ASD recall 0.704  control recall 0.709  AUC 0.783  (67.3 min)
+### gnn-tangent：各种测法的 recall（1,120 人，每人单独判断）
+
+| 测法 | ASD recall | 对照 recall | 平衡准确率 | 准确率 | AUC |
+|---|---|---|---|---|---|
+| 留一机构 | 70.3% | 70.9% | 70.6% | 69.6% | 0.783 |
+
+各折平均。随机 10 折和按站点分层 10 折里，测试的人来自训练见过的站点（和多数论文一样）；留一站点和留一机构测试的是没见过的站点。锁住的 323 人没有用到。
+
+{
+ "name": "gnn-tangent",
+ "institution_mean": {
+  "sensitivity_mean": 0.7152,
+  "specificity_mean": 0.6462,
+  "balanced_accuracy_mean": 0.6807,
+  "accuracy_mean": 0.6619,
+  "auc_mean": 0.7472
+ },
+ "pooled": {
+  "tp": 101,
+  "fn": 55,
+  "fp": 53,
+  "tn": 114,
+  "asd_recall": 0.6474,
+  "control_recall": 0.6826
+ }
+}
+look #1 at the locked test set (log: /Users/zhangligao/code/neuroasd/.worktrees/gnn-tangent/outputs/autoresearch/holdout_log.jsonl)
+ALL_DONE
