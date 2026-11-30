@@ -120,7 +120,7 @@ Method:
 
 - **Strongest effect: connections within the somatomotor network are weaker in subjects scored as ASD.** This covers hand and mouth regions and their links with auditory cortex.
 - **Connections within the default mode network are weaker.** This agrees with earlier reports of reduced default-mode connectivity in autism.
-- **Subcortical regions (thalamus, caudate, cerebellum) are more strongly connected with somatomotor and auditory regions.** The earlier GNN model's chord diagrams also showed stronger subcortical–auditory connections.
+- **Subcortical regions (thalamus, caudate, cerebellum) are more strongly connected with somatomotor and auditory regions.**
 - These are correlations with the model's score, not causes. Head motion and similar factors can also affect somatomotor connectivity.
 
 ## 4. Limitations
