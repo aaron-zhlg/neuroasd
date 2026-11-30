@@ -63,15 +63,15 @@ Mean over test folds (± SD).
 ### 1b. ASD recall at the paper's control recall
 
 ASD recall and control recall trade off against each other, so comparing only one of them is not fair.
-This table uses the same test scores and moves the cut to the paper's control recall, then reads off how many ASD subjects are found.
+This table uses the same test scores and moves our cut so that our control recall equals the paper's, then reads off how many ASD subjects are found.
 It compares how well the models rank subjects at the same operating point. It is not a deployable rule, because the cut is read from the test scores.
 
-| Split | Paper (control recall) | Paper ASD recall | Our ASD recall |
-|---|---|---|---|
-| Random 10-fold | ASD-DiagNet (72.8) | 67.8 | **76.5** |
-| Random 10-fold | Heinsfeld (61.0) | 69.3 | **86.3** |
-| 70/10/20, 5 repeats | BrainNetTF (69.3) | 72.5 | **74.3** |
-| 70/15/15, 10 repeats | BrainMass (71.9) | 74.3 | 74.2 (tie) |
+| Split | Paper | Control recall (paper = ours) | Paper ASD recall | Our ASD recall |
+|---|---|---|---|---|
+| Random 10-fold | ASD-DiagNet | 72.8 | 67.8 | **76.5** |
+| Random 10-fold | Heinsfeld | 61.0 | 69.3 | **86.3** |
+| 70/10/20, 5 repeats | BrainNetTF | 69.3 | 72.5 | **74.3** |
+| 70/15/15, 10 repeats | BrainMass | 71.9 | 74.3 | 74.2 (tie) |
 
 ## 2. Strict tests: test sites never seen in training
 
