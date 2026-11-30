@@ -5,19 +5,24 @@ members. Each subject's connectivity is shrunk and mapped to tangent space befor
 
 ## Summary
 
-- **Under the papers' own random splits, the pure GNN is above ASD-DiagNet, Heinsfeld and BrainNetTF,
-  and level with BrainMass.**
-  - Random 10-fold:
-    - ASD recall 73.9%, control recall 73.5%, AUC 0.811.
-    - ASD-DiagNet reports 67.8 / 72.8 and Heinsfeld 69.3 / 61.0.
-  - BrainNetTF split: ASD recall 75.4 vs 72.5, with control recall 68.7 vs 69.3.
-  - At each paper's own control recall, our ASD recall vs theirs:
-    - 73.7 vs 67.8 (ASD-DiagNet)
-    - 85.9 vs 69.3 (Heinsfeld)
-    - 75.2 vs 72.5 (BrainNetTF)
-    - 73.8 vs 74.3 (BrainMass)
+Scores below use the same random splits as each paper, and each subject is scored with the model's own decision cut
+(set on training data only). Values are ASD recall / control recall.
+
+| Split | Pure GNN | Paper |
+|---|---|---|
+| Random 10-fold | **73.9 / 73.5** (AUC 0.811) | ASD-DiagNet 67.8 / 72.8; Heinsfeld 69.3 / 61.0 |
+| 70/10/20, 5 repeats | **75.4** / 68.7 (AUC 0.792) | BrainNetTF 72.5 / **69.3** (AUC **0.802**) |
+| 70/15/15, 10 repeats | 70.9 / **72.8** (AUC 0.797) | BrainMass **74.3** / 71.9 |
+
+- **Random 10-fold:** both recalls are above ASD-DiagNet and Heinsfeld.
+- **BrainNetTF split:**
+  - ASD recall and accuracy are higher;
+  - control recall (by 0.6) and AUC (by 0.010) are lower.
+- **BrainMass split:**
+  - control recall is higher;
+  - ASD recall (by 3.4) and accuracy (by 0.8) are lower.
 - **All of these papers use random splits.** Test subjects come from scanner sites seen in training.
-- **On sites never seen in training (leave one site out): ASD recall 70.5%, control recall 71.7%, AUC 0.794.**
+- **Stricter test, sites never seen in training (leave one site out): ASD recall 70.5%, control recall 71.7%, AUC 0.794.**
 - **Leave-one-institution-out and the locked 323 subjects: still running; this report will be updated.**
 
 ## Data
@@ -70,30 +75,18 @@ The papers' split protocols (checked against the papers):
 | BrainMass 2024 | ABIDE I, 1,084 subjects; pre-trained on 47k subjects | random 70 / 15 / 15, site-stratified, 10 repeats |
 
 We use the same splits and repeats, and train on the 70% only.
-
-### 1a. The model's own cut
+Each subject is scored with the model's own cut, set on training data only, as the papers do.
+Mean ± SD over test folds; bold marks the higher of ours and the paper's.
 
 | Split | Who | ASD recall | Control recall | Accuracy | AUC |
 |---|---|---|---|---|---|
-| Random 10-fold | **Pure GNN** | **73.9 ± 4.8** | **73.5 ± 5.3** | **73.7** | **0.811** |
+| Random 10-fold | Pure GNN | **73.9 ± 4.8** | **73.5 ± 5.3** | **73.7** | 0.811 |
 | | ASD-DiagNet | 67.8 | 72.8 | 70.1 | not reported |
 | | Heinsfeld | 69.3 | 61.0 | 65.4 | not reported |
-| 70/10/20, 5 repeats | **Pure GNN** | **75.4 ± 2.4** | 68.7 ± 4.2 | **71.5** | 0.792 |
-| | BrainNetTF | 72.5 | 69.3 | 71.0 | 0.802 |
-| 70/15/15, 10 repeats | **Pure GNN** | 70.9 ± 5.7 | **72.8 ± 6.7** | 72.0 | 0.797 |
-| | BrainMass | 74.3 | 71.9 | 72.8 | not reported |
-
-### 1b. ASD recall at the paper's control recall
-
-The same test scores are used, with our cut moved so that our control recall equals the paper's. This compares ranking quality at the same
-operating point. It is not a deployable rule, because the cut is read from the test scores.
-
-| Split | Paper | Control recall (paper = ours) | Paper ASD recall | Our ASD recall |
-|---|---|---|---|---|
-| Random 10-fold | ASD-DiagNet | 72.8 | 67.8 | **73.7** |
-| Random 10-fold | Heinsfeld | 61.0 | 69.3 | **85.9** |
-| 70/10/20, 5 repeats | BrainNetTF | 69.3 | 72.5 | **75.2** |
-| 70/15/15, 10 repeats | BrainMass | 71.9 | 74.3 | 73.8 |
+| 70/10/20, 5 repeats | Pure GNN | **75.4 ± 2.4** | 68.7 ± 4.2 | **71.5** | 0.792 |
+| | BrainNetTF | 72.5 | **69.3** | 71.0 | **0.802** |
+| 70/15/15, 10 repeats | Pure GNN | 70.9 ± 5.7 | **72.8 ± 6.7** | 72.0 | 0.797 |
+| | BrainMass | **74.3** | 71.9 | **72.8** | not reported |
 
 ## 2. Strict tests: test sites never seen in training
 
