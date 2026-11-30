@@ -1630,3 +1630,9 @@ def fit_predict(train, test) -> tuple[np.ndarray, np.ndarray]:
     # subjects, so scoring the test set whole or in pieces gives the same labels.
     return test_scores, (test_scores > threshold).astype(int)
 
+
+
+# ---------------------------------------------------------------------------
+# experiment/gnn-tangent: the harness scores a PURE graph neural network.
+# The linear/tree stack above is kept only as a library; fit_predict is the GNN.
+from neuroasd.gnn_model import fit_predict  # noqa: E402,F811

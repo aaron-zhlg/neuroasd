@@ -64,8 +64,9 @@ def main() -> None:
     parser.add_argument("--top-edges", type=int, default=100)
     parser.add_argument("--top-percent", type=float, default=1.0)
     parser.add_argument("--workers", type=int, default=3)
+    parser.add_argument("--name", default="PR #30")
     args = parser.parse_args()
-    cc.MODEL_NAME = "PR #30"
+    cc.MODEL_NAME = args.name
 
     source = Source()
     table = cc.parcel_table(DATA_DIRS["gordon"])
