@@ -85,15 +85,15 @@ We use the same splits and repeats, and train on the 70% only.
 
 ### 1b. ASD recall at the paper's control recall
 
-The same test scores are used, with the cut moved to the paper's control recall. This compares ranking quality at the same
+The same test scores are used, with our cut moved so that our control recall equals the paper's. This compares ranking quality at the same
 operating point. It is not a deployable rule, because the cut is read from the test scores.
 
-| Split | Paper (control recall) | Paper ASD recall | Pure GNN ASD recall |
-|---|---|---|---|
-| Random 10-fold | ASD-DiagNet (72.8) | 67.8 | **73.7** |
-| Random 10-fold | Heinsfeld (61.0) | 69.3 | **85.9** |
-| 70/10/20, 5 repeats | BrainNetTF (69.3) | 72.5 | **75.2** |
-| 70/15/15, 10 repeats | BrainMass (71.9) | 74.3 | 73.8 |
+| Split | Paper | Control recall (paper = ours) | Paper ASD recall | Our ASD recall |
+|---|---|---|---|---|
+| Random 10-fold | ASD-DiagNet | 72.8 | 67.8 | **73.7** |
+| Random 10-fold | Heinsfeld | 61.0 | 69.3 | **85.9** |
+| 70/10/20, 5 repeats | BrainNetTF | 69.3 | 72.5 | **75.2** |
+| 70/15/15, 10 repeats | BrainMass | 71.9 | 74.3 | 73.8 |
 
 ## 2. Strict tests: test sites never seen in training
 
