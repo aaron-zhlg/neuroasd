@@ -138,6 +138,40 @@ The raw connectivity matrices come from ABIDE and are not redistributed here.
 - Preprocessing differs: we use DCAN, and most papers use CPAC.
 - Paper numbers come from the arXiv versions (BrainMass, BrainNetTF, ASD-DiagNet, Abraham), and journal versions may differ slightly. The Heinsfeld paper itself could not be opened.
 
+## Getting the data
+
+The models use ABIDE I + II as preprocessed by the DCAN (ABCD-HCP) pipeline.
+The data are not stored in this repository.
+[`build_dcan_dataset.py`](https://github.com/aaron-zhlg/neuroasd/blob/pr30-model-v1/data/abide_dcan/scripts/build_dcan_dataset.py) downloads them from the public FCP-INDI S3 bucket (no login needed) and builds the connectivity matrices.
+Run it once per atlas from the repository root:
+
+```bash
+uv run data/abide_dcan/scripts/build_dcan_dataset.py
+uv run data/abide_dcan/scripts/build_dcan_dataset.py --atlas HCP2016FreeSurferSubcortical --out-dir data/abide_dcan_hcp
+uv run data/abide_dcan/scripts/build_dcan_dataset.py --atlas Power2011FreeSurferSubcortical --out-dir data/abide_dcan_power
+uv run data/abide_dcan/scripts/build_dcan_dataset.py --atlas Markov2012FreeSurferSubcortical --out-dir data/abide_dcan_markov
+```
+
+- **Atlases.** The first line builds Gordon into `data/abide_dcan/`. The other three build HCP, Power and Markov into their own folders.
+- **What it does for each subject:**
+  - downloads one parcellated time series and the DCAN motion mask;
+  - drops frames with FD > 0.2 mm;
+  - keeps subjects with at least 180 s of data;
+  - computes Pearson connectivity;
+  - deletes the time series.
+- **Output.** Each atlas gets a `processed/` folder:
+  - `manifest.csv` lists the 1,443 subjects;
+  - `fc/` holds one `.npy` matrix per subject;
+  - `labels.npy` holds the labels (0 = ASD, 1 = control).
+- **Size and time.** Each atlas takes a few minutes and up to about 1 GB. Power is about 70 MB.
+- **Smoke test.** Add `--sites CALTECH` to build one site only.
+- **More detail.** See [`data/abide_dcan/README.md`](https://github.com/aaron-zhlg/neuroasd/blob/pr30-model-v1/data/abide_dcan/README.md).
+
+Data terms: ABIDE is shared under the Creative Commons BY-NC-SA 3.0 license, for non-commercial research use.
+When using it, name the datasets used, acknowledge their funding sources, and cite:
+- Di Martino A. et al., *Molecular Psychiatry* 19, 659–667 (2014), for ABIDE I;
+- Di Martino A. et al., *Scientific Data* 4, 170010 (2017), for ABIDE II.
+
 ## Reproduce
 
 ```bash
