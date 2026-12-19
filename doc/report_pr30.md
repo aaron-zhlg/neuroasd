@@ -116,6 +116,22 @@ Method:
 - **Subcortical regions (thalamus, caudate, cerebellum) are more strongly connected with somatomotor and auditory regions.**
 - These are correlations with the model's score, not causes. Head motion and similar factors can also affect somatomotor connectivity.
 
+### Chord diagram files
+
+Release downloads (attachments of `pr30-model-v1`):
+
+| File | What it holds |
+|---|---|
+| [chord_rois.png](https://github.com/aaron-zhlg/neuroasd/releases/download/pr30-model-v1/chord_rois.png) | Top 100 connections |
+| [chord_networks.png](https://github.com/aaron-zhlg/neuroasd/releases/download/pr30-model-v1/chord_networks.png) | Network pairs among the top 1% of connections |
+| [edges.csv](https://github.com/aaron-zhlg/neuroasd/releases/download/pr30-model-v1/edges.csv) | The top 100 connections: regions, networks, pattern value |
+| [networks.json](https://github.com/aaron-zhlg/neuroasd/releases/download/pr30-model-v1/networks.json) | Counts per network pair, ASD direction, enrichment |
+| [oof_scores.json](https://github.com/aaron-zhlg/neuroasd/releases/download/pr30-model-v1/oof_scores.json) | Out-of-fold score of every subject (the input to the pattern) |
+
+The same files are in the repository at [`experiments/pr30_release/chord/`](https://github.com/aaron-zhlg/neuroasd/blob/pr30-model-v1/experiments/pr30_release/chord).
+The scripts are [`scripts/plot_chord_pr30.py`](https://github.com/aaron-zhlg/neuroasd/blob/pr30-model-v1/scripts/plot_chord_pr30.py) and [`scripts/chord_common.py`](https://github.com/aaron-zhlg/neuroasd/blob/pr30-model-v1/scripts/chord_common.py).
+The raw connectivity matrices come from ABIDE and are not redistributed here.
+
 ## 4. Limitations
 
 - Scores on the 1,120 subjects are optimistic, because the automated search tried dozens of variants on them and kept the best. The most reliable number is the locked 323.
