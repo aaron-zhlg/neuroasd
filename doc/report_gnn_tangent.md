@@ -134,6 +134,22 @@ Method:
 - **Subcortical regions are more strongly connected with somatomotor regions.**
 - These are correlations with the model's score, not causes. Head motion can also affect somatomotor connectivity.
 
+### Chord diagram files
+
+Release downloads (attachments of `gnn-tangent-v1`):
+
+| File | What it holds |
+|---|---|
+| [chord_rois.png](https://github.com/aaron-zhlg/neuroasd/releases/download/gnn-tangent-v1/chord_rois.png) | Top 100 connections |
+| [chord_networks.png](https://github.com/aaron-zhlg/neuroasd/releases/download/gnn-tangent-v1/chord_networks.png) | Network pairs among the top 1% of connections |
+| [edges.csv](https://github.com/aaron-zhlg/neuroasd/releases/download/gnn-tangent-v1/edges.csv) | The top 100 connections: regions, networks, pattern value |
+| [networks.json](https://github.com/aaron-zhlg/neuroasd/releases/download/gnn-tangent-v1/networks.json) | Counts per network pair, ASD direction, enrichment |
+| [oof_scores.json](https://github.com/aaron-zhlg/neuroasd/releases/download/gnn-tangent-v1/oof_scores.json) | Out-of-fold score of every subject (the input to the pattern) |
+
+The same files are in the repository at [`experiments/gnn_tangent/chord/`](https://github.com/aaron-zhlg/neuroasd/blob/gnn-tangent-v1/experiments/gnn_tangent/chord).
+The scripts are [`scripts/plot_chord_oof.py`](https://github.com/aaron-zhlg/neuroasd/blob/gnn-tangent-v1/scripts/plot_chord_oof.py) and [`scripts/chord_common.py`](https://github.com/aaron-zhlg/neuroasd/blob/gnn-tangent-v1/scripts/chord_common.py).
+The raw connectivity matrices come from ABIDE and are not redistributed here.
+
 ## 4. Limitations
 
 - The GNN settings were chosen on random 10-fold of the same 1,120 subjects, as published models are developed on ABIDE itself, so random-split scores are somewhat optimistic. The locked 323 is the cleanest number.
