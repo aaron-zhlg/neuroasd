@@ -56,7 +56,7 @@ We use exactly the same splits and number of repeats. One difference works again
 Each subject is scored with the model's own cut, set on training data only, as the papers do.
 Mean ± SD over test folds; bold marks the higher of ours and the paper's.
 
-| Split | Who | ASD recall | Control recall | Accuracy | AUC |
+| Split | Who | ASD recall (sensitivity) | Control recall (specificity) | Accuracy | AUC |
 |---|---|---|---|---|---|
 | Random 10-fold | Ours | **74.1 ± 6.9** | **73.8 ± 5.8** | **73.9** | 0.819 |
 | | ASD-DiagNet | 67.8 | 72.8 | 70.1 | not reported |
