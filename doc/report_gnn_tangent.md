@@ -80,7 +80,7 @@ We use the same splits and repeats, and train on the 70% only.
 Each subject is scored with the model's own cut, set on training data only, as the papers do.
 Mean ± SD over test folds; bold marks the higher of ours and the paper's.
 
-| Split | Who | ASD recall | Control recall | Accuracy | AUC |
+| Split | Who | ASD recall (sensitivity) | Control recall (specificity) | Accuracy | AUC |
 |---|---|---|---|---|---|
 | Random 10-fold | Pure GNN | **73.9 ± 4.8** | **73.5 ± 5.3** | **73.7** | 0.811 |
 | | ASD-DiagNet | 67.8 | 72.8 | 70.1 | not reported |
