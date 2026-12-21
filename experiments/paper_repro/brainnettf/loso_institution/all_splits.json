@@ -1,0 +1,197 @@
+{
+ "name": "repro-brainnettf",
+ "evaluated_at": "2026-12-21T04:03:14+00:00",
+ "git": {
+  "branch": "experiment/paper-repro",
+  "commit": "21e21ce"
+ },
+ "subjects": 1120,
+ "seed": 0,
+ "results": [
+  {
+   "scheme": "loso-institution",
+   "folds": 16,
+   "fold_mean": {
+    "sensitivity_mean": 0.4823,
+    "specificity_mean": 0.7852,
+    "balanced_accuracy_mean": 0.6337,
+    "accuracy_mean": 0.6403,
+    "auc_mean": 0.705
+   },
+   "fold_std": {
+    "sensitivity_std": 0.2273,
+    "specificity_std": 0.1583,
+    "balanced_accuracy_std": 0.0862,
+    "accuracy_std": 0.0941,
+    "auc_std": 0.1226
+   },
+   "pooled": {
+    "asd_recall": 0.5895,
+    "control_recall": 0.6822
+   },
+   "runtime_seconds": 10238.6,
+   "per_fold": [
+    {
+     "fold": "ABIDEII-BNI_1",
+     "n": 23,
+     "accuracy": 0.43478260869565216,
+     "balanced_accuracy": 0.4507575757575758,
+     "auc": 0.553030303030303,
+     "sensitivity": 0.08333333333333333,
+     "specificity": 0.8181818181818182,
+     "f1": 0.5806451612903226
+    },
+    {
+     "fold": "ABIDEII-GU_1",
+     "n": 39,
+     "accuracy": 0.7692307692307693,
+     "balanced_accuracy": 0.7414285714285714,
+     "auc": 0.7685714285714286,
+     "sensitivity": 0.6428571428571429,
+     "specificity": 0.84,
+     "f1": 0.8235294117647058
+    },
+    {
+     "fold": "ABIDEII-IU_1",
+     "n": 31,
+     "accuracy": 0.5483870967741935,
+     "balanced_accuracy": 0.5458333333333334,
+     "auc": 0.5,
+     "sensitivity": 0.4666666666666667,
+     "specificity": 0.625,
+     "f1": 0.5882352941176471
+    },
+    {
+     "fold": "ABIDEII-UCD_1",
+     "n": 23,
+     "accuracy": 0.6521739130434783,
+     "balanced_accuracy": 0.6807692307692308,
+     "auc": 0.5384615384615384,
+     "sensitivity": 0.46153846153846156,
+     "specificity": 0.9,
+     "f1": 0.6923076923076923
+    },
+    {
+     "fold": "CMU",
+     "n": 9,
+     "accuracy": 0.6666666666666666,
+     "balanced_accuracy": 0.625,
+     "auc": 0.65,
+     "sensitivity": 0.25,
+     "specificity": 1.0,
+     "f1": 0.7692307692307693
+    },
+    {
+     "fold": "KKI",
+     "n": 158,
+     "accuracy": 0.4620253164556962,
+     "balanced_accuracy": 0.5611954459203037,
+     "auc": 0.5856261859582543,
+     "sensitivity": 0.7352941176470589,
+     "specificity": 0.3870967741935484,
+     "f1": 0.5303867403314917
+    },
+    {
+     "fold": "MAX_MUN",
+     "n": 46,
+     "accuracy": 0.6086956521739131,
+     "balanced_accuracy": 0.6042884990253412,
+     "auc": 0.5867446393762183,
+     "sensitivity": 0.5789473684210527,
+     "specificity": 0.6296296296296297,
+     "f1": 0.6538461538461539
+    },
+    {
+     "fold": "NYU",
+     "n": 239,
+     "accuracy": 0.6443514644351465,
+     "balanced_accuracy": 0.6434075942272663,
+     "auc": 0.6993834944654617,
+     "sensitivity": 0.5982905982905983,
+     "specificity": 0.6885245901639344,
+     "f1": 0.6640316205533596
+    },
+    {
+     "fold": "OHSU",
+     "n": 119,
+     "accuracy": 0.7058823529411765,
+     "balanced_accuracy": 0.7040816326530612,
+     "auc": 0.7862973760932944,
+     "sensitivity": 0.6938775510204082,
+     "specificity": 0.7142857142857143,
+     "f1": 0.7407407407407408
+    },
+    {
+     "fold": "OLIN",
+     "n": 58,
+     "accuracy": 0.6206896551724138,
+     "balanced_accuracy": 0.5739130434782609,
+     "auc": 0.6360248447204968,
+     "sensitivity": 0.34782608695652173,
+     "specificity": 0.8,
+     "f1": 0.7179487179487181
+    },
+    {
+     "fold": "SBL",
+     "n": 9,
+     "accuracy": 0.6666666666666666,
+     "balanced_accuracy": 0.625,
+     "auc": 0.9,
+     "sensitivity": 0.25,
+     "specificity": 1.0,
+     "f1": 0.7692307692307693
+    },
+    {
+     "fold": "SDSU",
+     "n": 77,
+     "accuracy": 0.7272727272727273,
+     "balanced_accuracy": 0.7293918918918919,
+     "auc": 0.8216216216216217,
+     "sensitivity": 0.675,
+     "specificity": 0.7837837837837838,
+     "f1": 0.7341772151898734
+    },
+    {
+     "fold": "STANFORD",
+     "n": 32,
+     "accuracy": 0.5625,
+     "balanced_accuracy": 0.5,
+     "auc": 0.8015873015873015,
+     "sensitivity": 0.0,
+     "specificity": 1.0,
+     "f1": 0.72
+    },
+    {
+     "fold": "UM",
+     "n": 110,
+     "accuracy": 0.7272727272727273,
+     "balanced_accuracy": 0.7178063172509546,
+     "auc": 0.793127386324193,
+     "sensitivity": 0.6744186046511628,
+     "specificity": 0.7611940298507462,
+     "f1": 0.7727272727272727
+    },
+    {
+     "fold": "USM",
+     "n": 105,
+     "accuracy": 0.7333333333333333,
+     "balanced_accuracy": 0.7325708061002179,
+     "auc": 0.807915758896151,
+     "sensitivity": 0.7592592592592593,
+     "specificity": 0.7058823529411765,
+     "f1": 0.7200000000000001
+    },
+    {
+     "fold": "YALE",
+     "n": 42,
+     "accuracy": 0.7142857142857143,
+     "balanced_accuracy": 0.7045454545454546,
+     "auc": 0.8522727272727273,
+     "sensitivity": 0.5,
+     "specificity": 0.9090909090909091,
+     "f1": 0.7692307692307692
+    }
+   ]
+  }
+ ]
+}

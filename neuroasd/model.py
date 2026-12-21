@@ -1630,3 +1630,9 @@ def fit_predict(train, test) -> tuple[np.ndarray, np.ndarray]:
     # subjects, so scoring the test set whole or in pieces gives the same labels.
     return test_scores, (test_scores > threshold).astype(int)
 
+
+
+# ---------------------------------------------------------------------------
+# experiment/paper-repro: the harness scores a re-implemented published method,
+# chosen with REPRO_METHOD (see neuroasd/repro.py).
+from neuroasd.repro import fit_predict  # noqa: E402,F811

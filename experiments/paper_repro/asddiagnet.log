@@ -1,0 +1,33 @@
+[paper_protocols] dev: 1120 subjects (475 ASD), 24 sites
+[paper_protocols] random-10fold ...
+  ASD recall 0.558±0.050  control recall 0.808±0.033  acc 0.702  AUC 0.761±0.030  (77.0 min)
+[all_splits] repro-asddiagnet: loso-institution ...
+  ASD recall 0.516  control recall 0.798  AUC 0.729  (123.4 min)
+### repro-asddiagnet：各种测法的 recall（1,120 人，每人单独判断）
+
+| 测法 | ASD recall | 对照 recall | 平衡准确率 | 准确率 | AUC |
+|---|---|---|---|---|---|
+| 留一机构 | 51.6% | 79.8% | 65.7% | 66.8% | 0.729 |
+
+各折平均。随机 10 折和按站点分层 10 折里，测试的人来自训练见过的站点（和多数论文一样）；留一站点和留一机构测试的是没见过的站点。锁住的 323 人没有用到。
+
+{
+ "name": "repro-asddiagnet",
+ "institution_mean": {
+  "sensitivity_mean": 0.4572,
+  "specificity_mean": 0.7759,
+  "balanced_accuracy_mean": 0.6165,
+  "accuracy_mean": 0.6142,
+  "auc_mean": 0.6546
+ },
+ "pooled": {
+  "tp": 64,
+  "fn": 92,
+  "fp": 37,
+  "tn": 130,
+  "asd_recall": 0.4103,
+  "control_recall": 0.7784
+ }
+}
+look #2 at the locked test set (log: /Users/zhangligao/code/neuroasd/.worktrees/paper-repro/outputs/autoresearch/holdout_log.jsonl)
+DONE asddiagnet
