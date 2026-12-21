@@ -23,11 +23,12 @@ Scores below use the same random splits as each paper, and each subject is score
   - ASD recall (by 6.3) and accuracy (by 0.3) are lower.
 - **All of these papers use random splits.** The test subjects come from the same scanner sites as the training subjects, which makes the task easier.
 - **We also report stricter tests, where the test sites are never seen in training.**
-  - Most papers do not run these tests.
+  - Most papers do not run these tests, so we re-implemented four of their methods and ran them ourselves (section 2).
   - On 7 institutions (323 subjects) the automated search never saw:
     - ASD recall 68.2%
     - control recall 67.5%
     - AUC 0.756
+    - the four re-implemented methods: ASD recall 33.6–51.5%, control recall 63.8–90.3%, AUC 0.654–0.703
 
 ## Data and model
 
@@ -81,13 +82,53 @@ The three tests below are stricter, and most papers do not run them:
 - The cleanest number is the locked 323.
   - The locked set has been scored 7 times in total, each run logged (`experiments/pr30_release/holdout_log.jsonl`).
   - This was the 7th run, on PR #30 itself.
+  - The re-implemented papers' methods below were scored on it later, once each.
 - Papers that report cross-site results (ABIDE I only):
   - Abraham 2017, leave one site out: ASD recall 61.0, control recall 72.3, accuracy 66.8. The paper's definition of its "sensitivity" column is ambiguous and reads like precision.
   - Heinsfeld 2018, leave one site out: accuracy about 65% (the paper itself could not be checked).
-- On the locked new institutions, compared with Abraham:
-  - our ASD recall is 7 points higher;
-  - our control recall is 5 points lower;
-  - on average we are roughly level to slightly higher.
+
+### The papers' methods under the same strict tests (our re-implementation)
+
+The papers do not report these two tests, so we re-implemented four of the methods and ran them on the same subjects and splits.
+**These are our re-runs, not numbers from the papers.**
+
+Leave one institution out (1,120 subjects, 16 institutions):
+
+| Method | ASD recall | Control recall | Balanced accuracy | AUC |
+|---|---|---|---|---|
+| PR #30 model | 74.7 | 73.4 | 74.0 | 0.790 |
+| Abraham 2017 | 52.5 | 81.6 | 67.0 | 0.759 |
+| ASD-DiagNet 2019 | 51.6 | 79.8 | 65.7 | 0.729 |
+| Heinsfeld 2018 | 49.9 | 80.9 | 65.4 | 0.718 |
+| BrainNetTF 2022 | 48.2 | 78.5 | 63.4 | 0.705 |
+
+Locked 323 subjects (train once on the 1,120; mean over the 7 institutions):
+
+| Method | ASD recall | Control recall | Balanced accuracy | AUC |
+|---|---|---|---|---|
+| PR #30 model | 68.2 | 67.5 | 67.8 | 0.756 |
+| Abraham 2017 | 48.4 | 76.1 | 62.2 | 0.703 |
+| ASD-DiagNet 2019 | 45.7 | 77.6 | 61.7 | 0.655 |
+| Heinsfeld 2018 | 33.6 | 90.3 | 62.0 | 0.668 |
+| BrainNetTF 2022 | 51.5 | 63.8 | 57.7 | 0.654 |
+
+- **ASD recall, balanced accuracy and AUC are higher for the PR #30 model in both tests.** Control recall is lower than all four methods in leave-one-institution-out, and lower than all but BrainNetTF on the locked set.
+- **Part of the ASD-recall gap comes from the decision cut.**
+  - The re-implemented methods use their papers' rule (probability 0.5). With 42% ASD in the training data, that rule favours controls.
+  - Our cut is set for 73% control recall in inner cross-validation.
+  - AUC does not depend on the cut, so it is the better column for comparing the methods themselves.
+- **How close the re-implementations are:**
+  - ASD-DiagNet reaches 70.2% accuracy on random 10-fold here; its paper reports 70.1%. Its recalls differ, though: 55.8 / 80.8 here, 67.8 / 72.8 in the paper.
+  - Abraham reaches 70.4% accuracy in leave-one-site-out here (ASD recall 52.5, control recall 85.1); its paper reports 66.8% (61.0 / 72.3) on ABIDE I.
+  - Heinsfeld and BrainNetTF were not checked on a random split, so their rows are less certain.
+- **What differs from the papers, mostly to their disadvantage:**
+  - They use one atlas (Markov, 205 regions) with DCAN preprocessing, not the papers' atlases and pipelines. Our model uses four atlases.
+  - They use the published settings with one random seed and no tuning on this data (Abraham's penalty is picked inside the training subjects). Our settings were chosen on the 1,120 subjects.
+  - BrainNetTF has 5 attention heads instead of 4, because 205 is not divisible by 4. Heinsfeld's input noise is implemented as masking.
+- No significance test was run. The locked set has 323 subjects, so gaps of a few points can be chance.
+- BrainMass is not included, because it depends on a model pre-trained on 47k subjects.
+
+Code: [`neuroasd/repro.py`](https://github.com/aaron-zhlg/neuroasd/blob/e9fce2b/neuroasd/repro.py). Results and logs: [`experiments/paper_repro/`](https://github.com/aaron-zhlg/neuroasd/tree/e9fce2b/experiments/paper_repro).
 
 ## 3. Which connections the model relies on (chord diagrams)
 
